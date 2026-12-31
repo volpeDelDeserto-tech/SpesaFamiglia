@@ -36,7 +36,7 @@ jobs:
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/spesa-famiglia.jks"
           chmod 600 "$RUNNER_TEMP/spesa-famiglia.jks"
       - name: Prepara Android SDK
-        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"'
       - name: Compila, verifica e prepara lo ZIP
         env:
           SPESA_KEYSTORE: ${{ runner.temp }}/spesa-famiglia.jks
