@@ -1,0 +1,40 @@
+function parseReceiptText(text,knownStores=[]){
+ const clean=s=>s.replace(/\s+/g,' ').trim(),num=s=>Number(s.replace(/\s/g,'').replace(/\.(?=\d{3}(?:\D|$))/g,'').replace(',','.')),round=n=>Math.round((n+Number.EPSILON)*100)/100;
+ const rawLines=text.replace(/\r/g,'').split('\n').map(clean).filter(Boolean),corrections=new Map();
+ const digit=s=>s.replace(/[Oo]/g,'0').replace(/[Il|]/g,'1');
+ const lines=rawLines.map((raw,index)=>{let value=raw,fields=[];
+  value=value.replace(/(^|\s)([0-9OoIl|]+[,.]\s*[0-9OoIl|]{2})(?=\s*(?:[A-F]|€|EUR)?\s*$)/i,(all,space,amount)=>{const fixed=digit(amount);if(fixed!==amount)fields.push('price');return space+fixed;});
+  value=value.replace(/\s([0-9OoIl|]{1,2})\s*[%％](?=\s|$)/g,(all,vat)=>{const fixed=digit(vat);if(fixed!==vat)fields.push('vat');return ' '+fixed+'%';});
+  if(fields.length)corrections.set(index,fields);return value;
+ }),rows=[],warnings=[],hints=[];
+ const meta=s=>/^(?:documento\b|commerciale\b|di vendita\b|non fiscale\b|p\.?\s*iva\b|partita\b|c\.?f\.?\s|codice fiscale\b|tel\b|telefono\b|v\.?n\.?brennero|via\b|viale\b|piazza\b|www\.|https?:|operatore\b|cassa\b|scontrino\b|data\b|ora\b|pagamento\b|pagato\b|contanti\b|bancomat\b|resto\b|carta (?:di credito|di debito|\*|visa|mastercard)|totale\b|totle\b|subtotale\b|subtot\b|di cui iva\b|imponibile\b|iva\b|aliquota\b|arrivederci\b|grazie\b|numero articoli\b|n\.? articoli\b)/i.test(s)||/^\d{2}[/.\-]\d{2}[/.\-](?:\d{4}|\d{2})\b/.test(s)||/^\d{5}\s/.test(s)||/^\d{2}:\d{2}/.test(s);
+ function money(s){const found=[...s.matchAll(/(?:^|\s|€)(-?\d+(?:\.\d{3})*[,.]\s*\d{2})(?!\d)/g)];if(!found.length)return null;const m=found[found.length-1],suffix=s.slice(m.index+m[0].length).trim();if(suffix.length>18)return null;return {value:num(m[1]),prefix:s.slice(0,m.index).trim(),uncertain:!!suffix&&!/^(?:[A-F]|€|EUR)[.\s]*$/i.test(suffix)};}
+ let date='',store='',storeCertain=false,header=lines.findIndex(l=>/^descrizione\b|^(?:articolo|prodotto)\b.*(?:prezzo|importo|iva)/i.test(l));
+ const taxHeader=header>=0&&/\b(?:i|t)va\b/i.test(lines[header]);
+ for(const line of lines){const d=line.match(/\b(\d{2})[/.\-](\d{2})[/.\-](\d{4}|\d{2})\b/);if(d){let y=+d[3];if(y<100)y+=2000;const dt=new Date(Date.UTC(y,+d[2]-1,+d[1]));if(dt.getUTCFullYear()===y&&dt.getUTCMonth()===+d[2]-1&&dt.getUTCDate()===+d[1])date=`${y}-${d[2]}-${d[1]}`;}}
+ const top=lines.slice(0,header>=0?header:7);const known=knownStores.find(s=>top.some(l=>clean(l).toLowerCase()===clean(s).toLowerCase()));if(known){store=known;storeCertain=true;}else store=top.find(l=>/[a-zÀ-ÿ]{3}/i.test(l)&&!meta(l)&&!money(l)&&!/^descrizione|prezzo|importo/i.test(l))||'';
+ let pending=null,body=header>=0;
+ function make(name,paid,original,index){let vat=null,vatReview='',qty=1,qtyCertain=false;const v=name.match(/\s+(\d{1,2}(?:[.,]\d+)?)\s*[%％]\s*$/);if(v){vat=num(v[1]);name=name.slice(0,v.index).trim();}else if(taxHeader){const guessed=name.match(/\s+(4|5|10|22)\s*$/);if(guessed){vat=+guessed[1];name=name.slice(0,guessed.index).trim();vatReview='Simbolo % non letto: verifica l’IVA.';}}
+ const prefix=name.match(/^(\d+)\s*[x×]\s*/i),multi=name.match(/\s+(\d+(?:[.,]\d+)?)\s*[x×]\s*\d+[,.]\d{2}\s*$/i);if(prefix){qty=+prefix[1];qtyCertain=true;name=name.slice(prefix[0].length);}if(multi){qty=num(multi[1]);qtyCertain=true;name=name.slice(0,multi.index);}
+ name=clean(name.replace(/^\d{5,14}\s+/,''));let size=0,unit='pz';const pack=name.match(/\b(\d+)\s*[x×]\s*(\d+(?:[.,]\d+)?)\s*(kg|gr|g|ml|cl|lt|l)\b/i),measure=name.match(/\b(\d+(?:[.,]\d+)?)\s*(kg|gr|g|ml|cl|lt|l)\b/i),mt=pack||measure;if(mt){let n=pack?+pack[1]*num(pack[2]):num(mt[1]),u=(pack?pack[3]:mt[2]).toLowerCase();unit=['kg','gr','g'].includes(u)?'kg':'l';if(['g','gr','ml'].includes(u))n/=1000;if(u==='cl')n/=100;size=n;}
+ const fixed=corrections.get(index)||[];if(fixed.length){original=rawLines[index];if(fixed.includes('vat'))vatReview='IVA corretta da caratteri OCR simili: verifica.';}
+ return {name,price:paid==null?'':paid,unitPrice:paid==null?'':paid/qty,qty,size,unit,vat,pricingUnit:'pz',original,ocr:true,_index:index,review:{name:'Verifica la descrizione letta.',qty:qtyCertain?'':'Quantità proposta: 1 confezione.',price:paid==null?'Prezzo non riconosciuto.':fixed.includes('price')?'Prezzo corretto da caratteri OCR simili: verifica.':'',vat:vat==null?'IVA non riconosciuta.':vatReview,size:size?'':'Formato non rilevato: facoltativo.',unit:size?'':'Unità del formato non rilevata.'}};
+ }
+ for(let j=0;j<lines.length;j++){let line=lines[j];if(j<=header)continue;
+ const hint=line.match(/^(\d+(?:[.,]\s*\d+)?)\s*(kg|g|gr)?\s*[x×]\s*['’]?(\d+[,.]\s*\d{2})(?!\d)/i);if(hint){hints.push({qty:num(hint[1]),unit:hint[2]||'',price:num(hint[3]),index:j,original:line});continue;}
+ if(/^(?:sconto|promo(?:zione)?|abbuono|buono sconto)\b/i.test(line)){const m=money(line);if(m&&rows.length){let r=rows[rows.length-1];r.price=round(r.price-Math.abs(m.value));if(r.price<0)r.price='';r.unitPrice=r.price===''?'':r.price/r.qty;r.review.price='Sconto associato: verifica il prezzo effettivo.';r.original+=' | '+line;}else warnings.push('Sconto non associato: '+line);continue;}
+ if(meta(line)){if(pending&&body)rows.push(make(pending.text,null,pending.text,pending.index));pending=null;if(/^total[e]?\b|^totle\b/i.test(line)&&body)break;continue;}
+ if(/^(?:descrizione|prezz[o0]|importo|euro|eur|qta|quantit[aà]|[it]va)\s*(?:iva)?$/i.test(line))continue;
+ const m=money(line);if(m){let name=m.prefix;if(!/[a-zÀ-ÿ]{2}/i.test(name)){if(pending){rows.push(make(pending.text+' '+name,m.value,pending.text+' | '+line,pending.index));pending=null;body=true;}else warnings.push('Prezzo senza descrizione: '+line);continue;}
+ if(pending&&body)rows.push(make(pending.text,null,pending.text,pending.index));pending=null;const r=make(name,m.value,line,j);if(m.uncertain)r.review.price='Caratteri dopo il prezzo: verifica la lettura.';rows.push(r);body=true;continue;}
+ if(/[a-zÀ-ÿ]{2}/i.test(line)&&!/^[-=*_\d\s]+$/.test(line)){if(line===store)continue;if(pending&&body)rows.push(make(pending.text,null,pending.text,pending.index));pending={text:line,index:j};}
+ }
+ if(pending&&body)rows.push(make(pending.text,null,pending.text,pending.index));
+ for(const h of hints){const adjacent=rows.filter(r=>!r._hint&&r.price!==''&&Math.abs(r._index-h.index)<=2);const matches=adjacent.filter(r=>Math.abs(r.price-round(h.qty*h.price))<=.025).sort((a,b)=>Math.abs(a._index-h.index)-Math.abs(b._index-h.index));
+ if(!matches.length||matches.length>1&&Math.abs(matches[0]._index-h.index)===Math.abs(matches[1]._index-h.index)){warnings.push('Quantità/peso non attribuito: '+h.original);for(const r of adjacent)r.review.qty='Quantità/peso vicino non attribuito: verifica.';continue;}
+ const r=matches[0];r._hint=true;r.original+=' | '+h.original;r.review.qty='';r.unitPrice=h.price;
+ if(h.unit||!Number.isInteger(h.qty)){let weight=h.qty;if(['g','gr'].includes(h.unit.toLowerCase()))weight/=1000;r.qty=1;r.size=weight;r.unit='kg';r.pricingUnit='kg';r.review.size='Peso letto: verifica.';r.review.unit='';}else{r.qty=h.qty;r.review.price='Prezzo unitario ricavato dalla riga quantità.';}
+ }
+ const groups=new Map();for(const r of rows){const key=r.name.toLocaleLowerCase('it').replace(/[^a-zà-ÿ0-9]/g,'')+'|'+r.vat+'|'+r.pricingUnit+'|'+(r.pricingUnit==='kg'?'peso':r.size+'|'+r.unit);if(r.price===''||!r.name){groups.set(key+'|'+r._index,r);continue;}const old=groups.get(key);if(!old){groups.set(key,r);continue;}const q=old.qty+r.qty,totalWeight=old.qty*old.size+r.qty*r.size,amount=round(old.price+r.price),mixed=Math.abs(old.unitPrice-r.unitPrice)>.001;old.qty=q;old.price=amount;old.size=totalWeight/q;old.unitPrice=old.pricingUnit==='kg'?amount/totalWeight:amount/q;if(!mixed)old.unitPrice=r.unitPrice;old.mixedPrices=old.mixedPrices||mixed;old.original+=' | '+r.original;old.review.qty='Voci uguali raggruppate: '+q+'.';if(mixed)old.review.price='Prezzi diversi: mostrata la media delle voci raggruppate.';if(r.review.price&&!old.review.price)old.review.price=r.review.price;}
+ return {rows:[...groups.values()],store,date,storeCertain,expected:'',warnings};
+}

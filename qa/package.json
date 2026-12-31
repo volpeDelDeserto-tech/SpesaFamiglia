@@ -1,0 +1,11 @@
+{
+  "name": "spesa-famiglia-ui-tests",
+  "private": true,
+  "devDependencies": {
+    "jsdom": "26.1.0",
+    "@electric-sql/pglite": "0.6.4"
+  },
+  "scripts": {
+    "test": "node parser-test.cjs && node parser-v12-test.cjs && node metadata-test.cjs && node v12-ui-test.cjs && node v13-ui-test.cjs && node v14-ui-test.cjs && node v15-ui-test.cjs && node parser-v2-test.cjs && node statistics-test.cjs && node cloud-contract-test.cjs && node v2-ui-test.cjs && node supabase-test.cjs"
+  }
+}

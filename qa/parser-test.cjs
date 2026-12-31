@@ -1,0 +1,11 @@
+const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');const context={};vm.createContext(context);vm.runInContext(fs.readFileSync(__dirname+'/receipt-parser.js','utf8'),context);const parse=context.parseReceiptText;
+let r=parse('LIDL\nVia Roma 1\nDESCRIZIONE PREZZO IMPORTO\nPASTA BARILLA 500g 1,20 A\nOLIO OLIVA 1L 6,99 B\nTOTALE 8,19\n17/12/2026');assert.equal(r.rows.length,2);assert.equal(r.rows[0].size,.5);assert.equal(r.rows[1].size,1);assert.equal(r.rows[1].unit,'l');assert.equal(r.date,'2026-12-17');assert.equal(r.expected,'');assert.equal(r.store,'LIDL');assert.match(r.rows[0].review.qty,/proposta/);
+r=parse('NEGOZIO\nDESCRIZIONE PREZZO IMPORTO\nBISCOTTI\n2,30\nLATTE 1,40\nTOTALE 3,70');assert.equal(r.rows.length,2);assert.equal(r.rows[0].name,'BISCOTTI');assert.equal(r.rows[0].price,2.3);assert.equal(r.date,'');
+r=parse('NEGOZIO\nDESCRIZIONE PREZZO IMPORTO\nPASTA PREZZO ILLEGGIBILE\nLATTE 1,20\nTOTALE 1,20');assert.equal(r.rows.length,2);assert.equal(r.rows[0].price,'');
+r=parse('COOP\nDESCRIZIONE PREZZO IMPORTO\nCARTA FORNO 2,10\nOLIVA 3,00\nSCONTO -0,50\nTOTALE 4,60');assert.equal(r.rows.length,2);assert.equal(r.rows[1].price,2.5);assert.match(r.rows[1].review.price,/Sconto/);
+r=parse('COOP\nLATTE 3,00\n2 x 1,50\nTOTALE 3,00');assert.equal(r.rows[0].qty,2);assert.equal(r.rows[0].price,3);
+r=parse('COOP\nMELE 2,35\n0,710 kg x 3,31\nTOTALE 2,35');assert.equal(r.rows[0].size,.71);assert.equal(r.rows[0].unit,'kg');assert.equal(r.rows[0].price,2.35);
+r=parse('COOP\nLATTE 6x1L 8,00\n31/02/2026\nTOTALE 8,00');assert.equal(r.rows[0].size,6);assert.equal(r.date,'');
+r=parse('Testo illeggibile\nDocumento commerciale\nTOTALE 12,00');assert.equal(r.rows.length,0);
+r=parse('COOP\nDESCRIZIONE PREZZO IMPORTO\nLATTE 1,20\nPASTA ILLEGGIBILE\nTOTALE 1,20');assert.equal(r.rows.length,2);assert.equal(r.rows[1].price,'');
+console.log('PASS parser: normal rows, separate price lines, missing prices, OLIVA/CARTA products, discounts, multiple quantity, weight, multipacks, missing/invalid dates, zero result');

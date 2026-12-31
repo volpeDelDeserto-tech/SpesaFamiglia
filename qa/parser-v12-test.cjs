@@ -1,0 +1,13 @@
+const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');let c={};vm.createContext(c);vm.runInContext(fs.readFileSync(__dirname+'/receipt-parser.js','utf8'),c);const parse=c.parseReceiptText;
+const r=parse(fs.readFileSync(__dirname+'/ricevuta-sintetica.txt','utf8'));console.log('Synthetic receipt:',r.rows.length,'grouped products;',r.warnings.length,'warnings');
+assert.equal(r.rows.length,34);assert.equal(r.rows[0].name,'SALE FINO 1KG');assert.equal(r.rows[0].vat,22);assert.equal(r.rows[0].unitPrice,.5);
+const milk=r.rows.find(i=>i.name==='YOGURT NATURALE');assert.equal(milk.qty,2);assert.equal(milk.unitPrice,.9);assert.equal(milk.price,1.8);assert.equal(milk.vat,10);
+const banana=r.rows.find(i=>i.name==='MELE');assert.equal(banana.qty,2);assert.equal(banana.unitPrice,2);assert.equal(banana.price,2.5);assert(Math.abs(banana.size*banana.qty-1.25)<.00001);assert.equal(banana.pricingUnit,'kg');assert.equal(banana.vat,4);
+const cheese=r.rows.find(i=>i.name==='FORMAGGIO');assert.equal(cheese.unitPrice,20);assert.equal(cheese.size,.2);assert.equal(cheese.price,4);assert.equal(r.rows.find(i=>i.name==='FARINA CASTAGNE').pricingUnit,'pz');assert.equal(r.rows.find(i=>i.name==='CAROTE').unitPrice,2.2);assert.equal(r.rows.find(i=>i.name==='PERE').size,.8);assert.equal(r.expected,'');assert(!r.rows.some(i=>/TOTALE|DI CUI IVA/.test(i.name)));
+let p=parse('Negozio\nDescrizione IVA PREZZO\nPASTA 4% 0, 69\nPASTA 4 % 0,69\nTOTALE 999,00');assert.equal(p.rows.length,1);assert.equal(p.rows[0].qty,2);assert.equal(p.rows[0].price,1.38);assert.equal(p.rows[0].unitPrice,.69);
+p=parse('NEGOZIO\nDescrizione IVA PREZZO\nLATTE 22%\n0,80\nTOTALE 0,80');assert.equal(p.rows.length,1);assert.equal(p.rows[0].vat,22);assert.equal(p.rows[0].unitPrice,.8);
+p=parse('NEGOZIO\nDescrizione IVA PREZZO\nPANE 4% 1,00\nPANE 10% 1,00\nTOTALE 2,00');assert.equal(p.rows.length,2);
+p=parse('NEGOZIO\nDescrizione IVA PREZZO\nRISO 4% 1,00\nRISO 4% 2,00\nTOTALE 3,00');assert.equal(p.rows[0].qty,2);assert.equal(p.rows[0].unitPrice,1.5);assert(p.rows[0].mixedPrices);
+p=parse('NEGOZIO\nDescrizione IVA PREZZO\nOLIO OLIVA 1L 22% 2,00\nCARTA FORNO 22% 2,00\nTOTALE 4,00');assert.equal(p.rows.length,2);assert.equal(p.rows[0].vat,22);
+p=parse('NEGOZIO\nDescrizione IVA PREZZO\nPASTA 1,20\nTOTALE 1,20');assert.equal(p.rows[0].vat,null);assert.match(p.rows[0].review.vat,/non riconosciuta/);
+console.log('PASS VAT separation, duplicate quantities, separate VAT/price lines, decimals with spaces, weighted prices before product, price averaging, mixed VAT separation, missing VAT, total ignored');
