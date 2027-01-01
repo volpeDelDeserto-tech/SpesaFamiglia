@@ -47,6 +47,10 @@ public class MainActivity extends Activity {
   if(initialError!=null){final String message=initialError;web.postDelayed(()->new AlertDialog.Builder(this).setTitle("Archivio da ripristinare").setMessage(message).setPositiveButton("OK",null).show(),1200);}
  }
  public class Bridge {
+  @JavascriptInterface public String appInfo(){
+   try{android.content.pm.PackageInfo info=getPackageManager().getPackageInfo(getPackageName(),0);long code=Build.VERSION.SDK_INT>=28?info.getLongVersionCode():info.versionCode;return new JSONObject().put("versionName",info.versionName).put("versionCode",code).toString();}
+   catch(Exception e){return "{}";}
+  }
   @JavascriptInterface public void checkUpdates(){runOnUiThread(()->updater.check(true));}
   @JavascriptInterface public String cloudStatus(){try{return cloud.status().toString();}catch(Exception e){return "{}";}}
   @JavascriptInterface public void cloudLogin(String raw){io.execute(()->{try{if(recoveryRequired)throw new IOException("Ripristina prima il backup locale.");cloud.login(raw);syncCloud();}catch(Exception e){cloudFailure(e);}});}

@@ -1,4 +1,6 @@
-Spesa di casa 2.3 — versione unica
+Spesa di casa 2.3 — versione unica, revisione 2
+
+- Versione realmente installata visibile sotto il nome dell’app e in Archivio, con codice build.
 
 - Include controllo aggiornamenti all'avvio, download su conferma e verifiche del pacchetto.
 - Include le regole 2.2 per righe peso NETTO × EUR prezzo/kg, IVA, unità e prodotti ripetuti.

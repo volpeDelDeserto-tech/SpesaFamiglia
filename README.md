@@ -1,4 +1,4 @@
-# Spesa di casa 2.3
+# Spesa di casa 2.3 — revisione 2
 
 Versione unica completa: interfaccia e statistiche, lettura scontrini 2.2,
 aggiornamenti all'avvio 2.1 e pubblicazione GitHub corretta.
@@ -41,3 +41,6 @@ SHA-256, dimensione, nome pacchetto e firma prima di chiedere l'installazione.
 Il consenso al download e l'installazione Android sono sempre espliciti.
 Le nuove regole OCR non modificano retroattivamente gli articoli archiviati.
 Le prove sul runner dell'utente e sul telefono fisico restano al proprietario.
+
+La versione installata è letta da PackageManager tramite il bridge nativo,
+mostrata nell’intestazione e in Archivio con il codice build.

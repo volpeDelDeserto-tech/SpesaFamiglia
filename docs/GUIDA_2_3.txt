@@ -79,3 +79,9 @@ avviata dopo l'ultimo commit. Un errore File di versioni diverse indica che
 qualche file vecchio non è stato sostituito: ricarica tutto il contenuto del
 progetto e sostituisci per intero il workflow come al punto 3.
 Non modificare la firma e non disinstallare l'app per risolvere un errore CI.
+
+REVISIONE 2 — VERSIONE VISIBILE
+Sotto Spesa di casa è visibile la versione realmente installata. In Archivio
+compare anche il codice build. I valori vengono letti dal pacchetto Android,
+non dal nome dello ZIP o dall’ultima release online. La serie rimane 2.3;
+un nuovo Run workflow incrementa il numero finale, per esempio 2.3.12.
