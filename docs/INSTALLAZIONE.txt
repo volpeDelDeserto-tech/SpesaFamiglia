@@ -1,37 +1,19 @@
-SPESA DI CASA 2.1 — INSTALLAZIONE E AGGIORNAMENTO
+SPESA DI CASA 2.3 — INSTALLAZIONE
 
-1. Nell'app attuale: Archivio > Esporta. Conserva il JSON di backup.
-2. Estrai questo ZIP con l'app File del telefono.
-3. Tocca SpesaFamiglia_2_1.apk nella cartella estratta.
-4. Se richiesto, consenti l'installazione da questa app File e conferma Aggiorna.
-5. NON disinstallare la versione precedente: firma e pacchetto sono gli stessi.
-6. Riapri e verifica gli acquisti. L'archivio mantiene il formato locale 5.
+Prima di aggiornare esporta un backup dall'app: Archivio > Esporta.
+Estrai lo ZIP di installazione, apri SpesaFamiglia_2_3.apk e conferma Aggiorna.
+NON disinstallare la vecchia app. Firma e pacchetto restano quelli originali.
+Gli acquisti, le foto locali e la configurazione Supabase rimangono salvati.
 
-Se il download dentro ChatGPT si blocca: apri la conversazione nel browser,
-scarica lo ZIP e aprilo dall'app File. Aprire lo ZIP direttamente non installa
-l'app: occorre estrarre e toccare il file APK.
+La prima installazione della 2.3 è manuale. Dalle versioni con il controllo
+aggiornamenti l'app segnala le nuove release all'apertura/in primo piano.
+Conferma Scarica e aggiorna, poi Installa solo dopo aver salvato gli articoli
+ancora da confermare: l'installazione riavvia l'app. Puoi scegliere Più tardi.
+Android richiede il tuo consenso e può chiedere di autorizzare Installa app
+sconosciute per Spesa di casa. Nessuna installazione silenziosa.
 
-SUPABASE (opzionale)
-Archivio > Database della famiglia > Configurazione e accesso.
-Inserisci Project URL, chiave Publishable/anon, email e password dell'utente
-famiglia. Non usare l'accesso amministrativo né secret/service_role.
-Premi Accedi e sincronizza. Sugli altri telefoni usa gli stessi dati.
-La sincronizzazione è MANUALE: premi Sincronizza adesso su un telefono dopo
-aver salvato gli articoli, quindi sull'altro per ricevere gli aggiornamenti.
-La data dell'ultima sincronizzazione è visibile nello stesso pannello.
-
-Su Supabase non vengono inviate le foto. Uno scontrino scaricato da un altro
-telefono può essere visibile senza foto: è il comportamento previsto.
-Esportazione/importazione manuale del JSON continua a includere le foto.
-Le copie nella cartella scelta sono sotto il tuo controllo: scegli una
-cartella locale, fuori da cartelle sincronizzate con servizi cloud.
-
-L'analisi usa il modello OCR incluso nell'app, funziona senza rete e propone
-i campi da verificare. Rosso = errore/campo obbligatorio mancante; ambra =
-valore da controllare. Nessuna voce si salva senza Salva articolo.
-Non vengono consultati cataloghi/prezzi attuali dei supermercati.
-
-Per problemi di aggiornamento non disinstallare: conserva il backup e
-comunica il messaggio esatto. Non è stata eseguita una prova su telefono fisico.
-
-AGGIORNAMENTI: dalla 2.1 il controllo parte all’apertura. Conferma il download e poi l’installazione Android. Dettagli in AGGIORNAMENTI_2_1.txt nel progetto.
+La 2.3 comprende le modifiche 2.1 e 2.2 e il confezionamento release corretto.
+Le nuove regole OCR non correggono retroattivamente gli articoli già archiviati.
+La sincronizzazione Supabase resta manuale: Archivio > Sincronizza adesso.
+Su tutti i telefoni usa lo stesso utente della famiglia. Le foto restano locali.
+Il JSON di esportazione/importazione manuale continua a contenere le foto.

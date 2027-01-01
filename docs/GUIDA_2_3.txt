@@ -1,0 +1,81 @@
+SPESA DI CASA 2.3 — PROGETTO UNICO COMPLETO
+
+USA QUESTO PACCHETTO AL POSTO DEI PRECEDENTI 2.1, 2.2 E FIX RELEASE.
+Non serve applicare prima altri ZIP. Questo ZIP contiene sorgenti, non un
+APK precompilato. L'APK firmato viene generato nel tuo repository GitHub.
+
+1. ESTRAI LO ZIP
+Estrai in una cartella nuova sul PC, senza mescolarlo ai vecchi pacchetti.
+Trovi DA_CARICARE_SU_GITHUB, android-release.yml, questa guida e le verifiche.
+
+2. CARICA IL PROGETTO COMPLETO
+Apri il repository SpesaFamiglia già esistente su GitHub.
+Code > Add file > Upload files.
+Trascina SOLO IL CONTENUTO di DA_CARICARE_SU_GITHUB, non la cartella stessa.
+Devono comparire direttamente app, gradle, qa, scripts, supabase, docs,
+.github, README.md, .gitignore e i file Gradle. Conferma Commit changes su main.
+Non cancellare il repository e non crearne uno nuovo: conserva il contatore
+build e i due secrets originali della firma. Non occorre toccare Supabase.
+
+3. SOSTITUISCI MANUALMENTE IL WORKFLOW (PASSAGGIO IMPORTANTE)
+Per evitare che il browser salti .github, fai anche questo controllo esplicito:
+Code > .github > workflows > android-release.yml > matita.
+Seleziona TUTTO il contenuto e incolla quello del file android-release.yml
+che trovi nella radice di questo ZIP. Conferma Commit changes sul ramo main.
+Il file è identico a quello incluso nel progetto completo.
+All'inizio del nuovo workflow trovi il passaggio Verifica progetto unico 2.3.
+Non creare un secondo workflow con un nome diverso.
+
+4. GENERA LA RELEASE
+Actions > Crea ZIP Android > Run workflow > Run workflow, ramo main.
+Avvia una NUOVA esecuzione; Re-run della vecchia riutilizza il vecchio workflow.
+Attendi il segno verde. Il workflow testa, compila, firma e prepara i file.
+L'errore RELEASE_TAG è risolto: il tag viene generato nel manifest e il
+passaggio di pubblicazione legge quello stesso valore, senza variabili custom.
+Sono mantenuti il percorso completo di sdkmanager e la firma originale.
+
+5. INSTALLA SUL TELEFONO
+Code > Releases > ultima release Spesa di casa 2.3 > Assets.
+Scarica SpesaFamiglia_2_3_installazione.zip, non Source code.
+Estrai sul telefono e apri SpesaFamiglia_2_3.apk. Conferma Aggiorna.
+NON disinstallare: dati, foto e configurazione vengono conservati.
+Esporta prima un backup dall'app attuale, come precauzione per ogni update.
+Puoi vedere una versione 2.3.12 ecc.: l'ultimo numero è la build GitHub.
+
+COSA COMPRENDE
+- Interfaccia, ricerca per nome breve/categoria, tabella e andamento prezzi.
+- Statistiche per periodo, categorie e negozi sugli articoli confermati.
+- Righe peso NETTO × EUR prezzo/kg prima o dopo il prodotto; grammi e kg.
+- IVA con zeri iniziali, formati espliciti, pulizia intestazioni e conteggi.
+- Raggruppamenti con possibili errori O/0 segnalati da controllare.
+- Suggerimenti ampliati per nome breve e categoria. Nessuna nuova categoria
+  richiede modifiche al database e i valori personali mantengono precedenza.
+- Controllo aggiornamenti all'apertura/in primo piano. Download su conferma,
+  verifiche di integrità, dimensione, versione, pacchetto e firma.
+- ZIP, APK e update.json pubblicati insieme e release marcata Latest.
+
+FUTURI AGGIORNAMENTI
+Quando carichi nuove modifiche e avvii un nuovo Run workflow il numero di
+build cresce. L'app dalla versione 2.3 può rilevarle all'apertura.
+Il controllo viene limitato a uno al minuto per aperture ravvicinate.
+Più tardi rinvia l'installazione. Senza connessione continui a usare l'app.
+Android richiede la conferma di installazione ed eventualmente il permesso
+Installa app sconosciute per Spesa di casa. Salva prima le proposte aperte.
+Nessun servizio aggiuntivo o hosting a pagamento. Repository pubblico e
+runner Ubuntu standard, Supabase Free come configurato in precedenza.
+
+DATI E LIMITI
+Foto sempre locali. Nessuna foto, archivio personale, chiave privata o
+password è inclusa nel progetto da caricare su GitHub.
+La sincronizzazione dei dati Supabase resta manuale e separata dagli update.
+Il modello OCR non è stato riaddestrato. Le regole interpretano meglio il
+suo testo, ma sulle foto difficili serviranno ancora controlli e correzioni.
+Le modifiche migliorano le nuove letture; lo storico già salvato NON viene
+corretto automaticamente. L'archivio JSON fornito rimane invariato.
+
+SE COMPARE UN ERRORE
+Controlla che l'esecuzione mostri Verifica progetto unico 2.3 e che sia stata
+avviata dopo l'ultimo commit. Un errore File di versioni diverse indica che
+qualche file vecchio non è stato sostituito: ricarica tutto il contenuto del
+progetto e sostituisci per intero il workflow come al punto 3.
+Non modificare la firma e non disinstallare l'app per risolvere un errore CI.

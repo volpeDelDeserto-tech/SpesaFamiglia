@@ -1,9 +1,10 @@
-Spesa di casa 2.1 — aggiornamenti all’avvio
+Spesa di casa 2.3 — versione unica
 
-- Controllo automatico di nuove versioni GitHub, senza bloccare l’uso offline.
-- Download dopo conferma e installazione tramite Android.
-- Controlli di integrità, versione, pacchetto e firma.
-- Versione build crescente automaticamente a ogni Run workflow.
-- Acquisti e foto locali conservati; Supabase invariato.
+- Include controllo aggiornamenti all'avvio, download su conferma e verifiche del pacchetto.
+- Include le regole 2.2 per righe peso NETTO × EUR prezzo/kg, IVA, unità e prodotti ripetuti.
+- Include i suggerimenti migliorati di nome breve e categoria e le statistiche esistenti.
+- Pubblicazione corretta: ZIP, APK e manifest usano lo stesso tag, senza richiedere RELEASE_TAG.
+- Conserva firma, dati, foto locali e configurazione Supabase.
 
-Per attivare la funzione sulla 2.0 installare manualmente questa prima versione.
+Estrarre lo ZIP di installazione e scegliere Aggiorna, senza disinstallare.
+I dati già salvati erroneamente non vengono modificati dalle nuove regole OCR.

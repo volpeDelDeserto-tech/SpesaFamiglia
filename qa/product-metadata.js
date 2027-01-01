@@ -5,6 +5,17 @@ function suggestProductMetadata(name,history=[]){
  const learned=history.filter(i=>(i.classified||i.nickname||i.category)&&exact(i.name)===exact(name)).sort((a,b)=>String(b.metaUpdated||'').localeCompare(String(a.metaUpdated||'')))[0];
  if(learned)return {nickname:learned.nickname||'',category:learned.category||'',source:'history'};
  const rules=[
+  [/\b(?:fiordifrutta|confettur\w*|marmellat\w*)\b/,'marmellata','dolci'],
+  [/\b(?:mascarpone|cheddar|caciotta)\b/,n=>n.includes('mascarpone')?'mascarpone':n.includes('cheddar')?'cheddar':'caciotta','latticini'],
+  [/\b(?:pr cotto|prosc\w* cotto)\b/,'prosciutto cotto','carne'],
+  [/\b(?:macinato|bovin\w*)\b/,'carne macinata','carne'],
+  [/\b(?:p sfoglia|pasta sfoglia|lasagne sfoglia)\b/,n=>n.includes('lasagne')?'lasagne':'pasta sfoglia','pasta'],
+  [/\b(?:piadina|piadine)\b/,'piadina',''],
+  [/\b(?:bisc|bucaneve|gocciole)\b/,'biscotti','dolci'],
+  [/\b(?:liq piatti|detersivo piatti)\b/,'detersivo piatti','pulizia'],
+  [/\b(?:scioglim\w*|smacchiator\w*)\b/,'smacchiatore','pulizia'],
+  [/\blenticch\w*\b/,'lenticchie','verdura'],
+  [/\b(?:chips|patatine)\b/,'patatine',''],
   [/\b(?:orogel|findus|surgel\w*|gelat[oi])\b/,n=>/gelat[oi]/.test(n)?'gelato':/zupp/.test(n)?'zuppa surgelata':/verdur|spinac|broccol|minestron/.test(n)?'verdure surgelate':'prodotto surgelato','surgelati'],
   [/\b(?:ric\s*sap|sapone|sap\b)/,'sapone','pulizia'],
   [/\b(?:det\s*intimo|detergente intimo)/,'detergente intimo','pulizia'],
