@@ -20,19 +20,20 @@ import com.google.mlkit.vision.text.*;
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions;
 
 public class MainActivity extends Activity {
- private CloudClient cloud; private WebView web; private final ExecutorService io=Executors.newSingleThreadExecutor();
+ private UpdateController updater; private boolean pageReady=false; private CloudClient cloud; private WebView web; private final ExecutorService io=Executors.newSingleThreadExecutor();
  private AtomicFile archiveFile; private volatile JSONObject current; private volatile boolean recoveryRequired=false; private Bitmap selectedBitmap;
  private String selectedPhoto; private TextRecognizer recognizer; private Uri cameraUri;
  private static final int PICK=20,CAMERA=21,IMPORT=22,EXPORT=23,FOLDER=24;
  private static final int MAX_BYTES=150*1024*1024;
  @Override public void onCreate(Bundle state){super.onCreate(state);
   File dir=new File(getFilesDir(),"SpesaFamiglia");dir.mkdirs();archiveFile=new AtomicFile(new File(dir,"archivio-spesa.json"));
-  cloud=new CloudClient(this);String initialError=null;
+  updater=new UpdateController(this,text->runOnUiThread(()->{if(web!=null)web.evaluateJavascript("window.updateStatus&&window.updateStatus("+JSONObject.quote(text)+")",null);}));cloud=new CloudClient(this);String initialError=null;
   try{current=Archive.empty();if(archiveFile.getBaseFile().exists()||new File(archiveFile.getBaseFile()+".bak").exists()){try(InputStream in=archiveFile.openRead()){current=Archive.validate(read(in));}}}catch(Exception e){recoveryRequired=true;initialError="Non riesco ad aprire l’archivio locale. Non salvare nuovi dati prima di aver importato il tuo backup. "+e.getMessage();try{current=Archive.empty();}catch(Exception ignored){}}
   web=new WebView(this);web.setBackgroundColor(Color.rgb(244,247,245));
   web.getSettings().setJavaScriptEnabled(true);web.getSettings().setAllowFileAccess(false);web.getSettings().setAllowContentAccess(false);web.getSettings().setDomStorageEnabled(false);web.getSettings().setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
   web.addJavascriptInterface(new Bridge(),"Android");
   web.setWebViewClient(new WebViewClient(){
+   @Override public void onPageFinished(WebView view,String url){pageReady=true;updater.check(false);}
    @Override public WebResourceResponse shouldInterceptRequest(WebView view,WebResourceRequest req){Uri u=req.getUrl();try{if("https".equals(u.getScheme())&&"app.local".equals(u.getHost())&&"/index.html".equals(u.getPath()))return new WebResourceResponse("text/html","UTF-8",getAssets().open("index.html"));}catch(Exception ignored){}return new WebResourceResponse("text/plain","UTF-8",new ByteArrayInputStream(new byte[0]));}
    @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest req){return true;}
   });
@@ -46,6 +47,7 @@ public class MainActivity extends Activity {
   if(initialError!=null){final String message=initialError;web.postDelayed(()->new AlertDialog.Builder(this).setTitle("Archivio da ripristinare").setMessage(message).setPositiveButton("OK",null).show(),1200);}
  }
  public class Bridge {
+  @JavascriptInterface public void checkUpdates(){runOnUiThread(()->updater.check(true));}
   @JavascriptInterface public String cloudStatus(){try{return cloud.status().toString();}catch(Exception e){return "{}";}}
   @JavascriptInterface public void cloudLogin(String raw){io.execute(()->{try{if(recoveryRequired)throw new IOException("Ripristina prima il backup locale.");cloud.login(raw);syncCloud();}catch(Exception e){cloudFailure(e);}});}
   @JavascriptInterface public void cloudSync(){io.execute(()->{try{if(recoveryRequired)throw new IOException("Ripristina prima il backup locale.");syncCloud();}catch(Exception e){cloudFailure(e);}});}
@@ -88,5 +90,6 @@ public class MainActivity extends Activity {
  ByteArrayOutputStream out=new ByteArrayOutputStream();bitmap.compress(Bitmap.CompressFormat.JPEG,87,out);String encoded="data:image/jpeg;base64,"+Base64.encodeToString(out.toByteArray(),Base64.NO_WRAP);Bitmap ready=bitmap;runOnUiThread(()->{if(selectedBitmap!=null)selectedBitmap.recycle();selectedBitmap=ready;selectedPhoto=encoded;event("photo",encoded);});
  }catch(Exception e){event("error","Foto non leggibile. Prova con un’altra foto.");}}
  @Override public void onBackPressed(){web.evaluateJavascript("window.onAndroidBack&&window.onAndroidBack()",handled->{if("false".equals(handled))moveTaskToBack(true);});}
- @Override protected void onDestroy(){super.onDestroy();if(recognizer!=null)recognizer.close();io.shutdown();if(web!=null){web.removeJavascriptInterface("Android");web.destroy();web=null;}}
+ @Override protected void onResume(){super.onResume();if(updater!=null){updater.onResume();if(pageReady)updater.check(false);}}
+ @Override protected void onDestroy(){super.onDestroy();if(updater!=null)updater.close();if(recognizer!=null)recognizer.close();io.shutdown();if(web!=null){web.removeJavascriptInterface("Android");web.destroy();web=null;}}
 }

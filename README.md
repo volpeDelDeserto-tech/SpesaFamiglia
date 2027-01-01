@@ -1,3 +1,9 @@
+# Aggiornamento 2.1
+
+Controllo automatico nuove versioni GitHub all’apertura e in primo piano.
+Download e installazione richiedono conferma. Leggere docs/AGGIORNAMENTI_2_1.txt.
+Ogni nuova esecuzione del workflow genera un codice versione crescente.
+
 # Spesa di casa 2.0
 
 App Android per la famiglia: scontrini, confronto prezzi e statistiche.

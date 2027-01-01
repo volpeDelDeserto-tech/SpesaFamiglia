@@ -1,8 +1,8 @@
-SPESA DI CASA 2.0 — INSTALLAZIONE E AGGIORNAMENTO
+SPESA DI CASA 2.1 — INSTALLAZIONE E AGGIORNAMENTO
 
 1. Nell'app attuale: Archivio > Esporta. Conserva il JSON di backup.
 2. Estrai questo ZIP con l'app File del telefono.
-3. Tocca SpesaFamiglia_2_0.apk nella cartella estratta.
+3. Tocca SpesaFamiglia_2_1.apk nella cartella estratta.
 4. Se richiesto, consenti l'installazione da questa app File e conferma Aggiorna.
 5. NON disinstallare la versione precedente: firma e pacchetto sono gli stessi.
 6. Riapri e verifica gli acquisti. L'archivio mantiene il formato locale 5.
@@ -33,3 +33,5 @@ Non vengono consultati cataloghi/prezzi attuali dei supermercati.
 
 Per problemi di aggiornamento non disinstallare: conserva il backup e
 comunica il messaggio esatto. Non è stata eseguita una prova su telefono fisico.
+
+AGGIORNAMENTI: dalla 2.1 il controllo parte all’apertura. Conferma il download e poi l’installazione Android. Dettagli in AGGIORNAMENTI_2_1.txt nel progetto.

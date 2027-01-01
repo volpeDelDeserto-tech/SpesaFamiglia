@@ -1,0 +1,9 @@
+package it.famiglia.spesa;
+import org.json.*;import org.junit.Test;import static org.junit.Assert.*;
+public class UpdateInfoTest {
+ private String json(long code,String url)throws Exception{return new JSONObject().put("versionCode",code).put("versionName","2.1.5").put("sizeBytes",100).put("sha256",new String(new char[64]).replace('\0','a')).put("apkUrl",url).toString();}
+ @Test public void onlyStrictlyNewerBuildPrompts()throws Exception{String u="https://github.com/Test/Spesa/releases/download/v2.1-5/app.apk";assertTrue(new UpdateInfo(json(1005,u),"Test/Spesa",7).newerThan(7));assertFalse(new UpdateInfo(json(1005,u),"Test/Spesa",1005).newerThan(1005));assertFalse(new UpdateInfo(json(1005,u),"Test/Spesa",1006).newerThan(1006));}
+ @Test public void foreignHostsRepositoriesAndHttpRejected()throws Exception{for(String u:new String[]{"http://github.com/Test/Spesa/releases/download/v/a.apk","https://evil.example/Test/Spesa/releases/download/v/a.apk","https://github.com/Other/Spesa/releases/download/v/a.apk","https://github.com/Test/Spesa/releases/download/../a.apk"})assertThrows(Exception.class,()->new UpdateInfo(json(1005,u),"Test/Spesa",7));}
+ @Test public void invalidDigestAndSizeRejected()throws Exception{String u="https://github.com/Test/Spesa/releases/download/v/app.apk";assertThrows(Exception.class,()->new UpdateInfo(new JSONObject(json(8,u)).put("sha256","bad").toString(),"Test/Spesa",7));assertThrows(Exception.class,()->new UpdateInfo(new JSONObject(json(8,u)).put("sizeBytes",0).toString(),"Test/Spesa",7));}
+ @Test public void repositoryMustBeOwnerAndName()throws Exception{assertEquals("Test/Spesa",UpdateInfo.repository("Test/Spesa"));assertThrows(Exception.class,()->UpdateInfo.repository("https://github.com/Test/Spesa"));assertThrows(Exception.class,()->UpdateInfo.repository(""));}
+}

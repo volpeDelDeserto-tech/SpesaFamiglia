@@ -1,9 +1,13 @@
 plugins { id 'com.android.application' }
+def updateBuild = (System.getenv('GITHUB_RUN_NUMBER') ?: '0').toInteger()
+def updateRepo = System.getenv('GITHUB_REPOSITORY') ?: ''
+if (updateRepo && !(updateRepo ==~ /[A-Za-z0-9][A-Za-z0-9-]{0,38}\/[A-Za-z0-9_.-]{1,100}/)) throw new GradleException('GITHUB_REPOSITORY non valido')
 android {
  namespace 'it.famiglia.spesa'
  compileSdk 35
  buildToolsVersion '35.0.0'
- defaultConfig { applicationId 'it.famiglia.spesa'; minSdk 26; targetSdk 35; versionCode 7; versionName '2.0' }
+ defaultConfig { applicationId 'it.famiglia.spesa'; minSdk 26; targetSdk 35; versionCode 1000 + updateBuild; versionName '2.1' + (updateBuild > 0 ? '.' + updateBuild : ''); buildConfigField 'String', 'UPDATE_REPOSITORY', '"' + updateRepo + '"' }
+ buildFeatures { buildConfig true }
  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
  signingConfigs {
   release {

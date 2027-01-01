@@ -1,9 +1,9 @@
-Spesa di casa 2.0
+Spesa di casa 2.1 — aggiornamenti all’avvio
 
-- Nuova interfaccia con Prezzi, Scansiona, Statistiche, Acquisti e Archivio.
-- Correzione controllata di caratteri OCR nelle colonne numeriche; segnalazioni per campo, IVA, quantità e prodotti ripetuti.
-- Spesa per periodo, categorie, negozi, media per scontrino e variazione dei prezzi.
-- Sincronizzazione manuale con Supabase, senza inviare foto o miniature; account unico della famiglia e accesso riservato ai suoi dati.
-- Foto locali mantenute durante gli aggiornamenti dal database; esportazione/importazione ancora disponibili.
+- Controllo automatico di nuove versioni GitHub, senza bloccare l’uso offline.
+- Download dopo conferma e installazione tramite Android.
+- Controlli di integrità, versione, pacchetto e firma.
+- Versione build crescente automaticamente a ogni Run workflow.
+- Acquisti e foto locali conservati; Supabase invariato.
 
-Scaricare lo ZIP di installazione, estrarlo e installare l'APK sopra la versione precedente. Esportare prima un backup; non disinstallare.
+Per attivare la funzione sulla 2.0 installare manualmente questa prima versione.

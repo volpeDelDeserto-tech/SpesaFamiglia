@@ -1,0 +1,55 @@
+SPESA DI CASA 2.1 — CONTROLLO AGGIORNAMENTI ALL'AVVIO
+
+PRIMA INSTALLAZIONE DELLA FUNZIONE
+1. Estrai questo ZIP sul PC.
+2. Su GitHub apri il repository SpesaFamiglia > Code > Add file > Upload files.
+3. Trascina SOLO IL CONTENUTO di DA_CARICARE_SU_GITHUB: app, .github,
+   scripts, docs. Conferma Commit changes su main.
+   I file devono sovrascrivere i corrispondenti file esistenti, senza
+   creare una cartella DA_CARICARE_SU_GITHUB nel repository.
+4. Verifica che il workflow .github/workflows/android-release.yml sia
+   aggiornato: contiene update.json e la correzione sdkmanager già applicata.
+5. Actions > Crea ZIP Android > Run workflow > Run workflow.
+6. Attendi il verde. Releases > ultima release 2.1 > Assets >
+   SpesaFamiglia_2_1_installazione.zip.
+7. Scarica lo ZIP sul telefono, estrai e installa l'APK con Aggiorna.
+   NON disinstallare. Non occorre toccare Supabase o i due secrets GitHub.
+
+DA QUESTA VERSIONE IN POI
+Quando apri o riporti in primo piano l'app, viene controllata l'ultima
+versione pubblicata. Se ce n'è una nuova compare Scarica e aggiorna.
+Scegliendo Più tardi continui a usare l'app. Il download parte solo dopo
+la tua conferma e può usare rete mobile. I controlli ravvicinati vengono
+limitati a uno al minuto. Senza internet l'app rimane utilizzabile.
+Il controllo si può ripetere da Archivio > Controlla aggiornamenti.
+
+Alla prima installazione dall'app, Android può chiedere di consentire
+Installa app sconosciute per Spesa di casa: abilita il permesso e torna
+indietro. Poi conferma l'installazione di aggiornamento di Android.
+Non esiste installazione silenziosa e non viene chiesto alcun pagamento.
+Il collegamento al repository è incorporato da GitHub durante la build:
+non devi inserire nuovi indirizzi sul telefono.
+
+PER PUBBLICARE I PROSSIMI AGGIORNAMENTI
+Carica i futuri file modificati e avvia Crea ZIP Android. Il numero di
+build cresce automaticamente a ogni NUOVA esecuzione (Run workflow).
+Rieseguire gli stessi job con Re-run non crea un numero versione nuovo.
+Il workflow pubblica ZIP, APK e update.json insieme, poi rende disponibile
+la release. Dopo la pubblicazione, gli altri telefoni dalla versione 2.1
+in poi rilevano la novità all'apertura. La 2.0 richiede ancora questo primo
+aggiornamento manuale. Evita di cambiare repository: il contatore build
+è associato al repository e deve sempre crescere.
+
+CONTROLLI
+Il download usa HTTPS. Prima di aprire l'installazione si controllano
+hash SHA-256, dimensione, nome pacchetto, versione maggiore e firma uguale
+all'app già installata. Acquisti, foto e configurazione non vengono inviati
+a GitHub. Le foto rimangono locali; Supabase continua a funzionare come prima.
+La sincronizzazione degli acquisti resta MANUALE e separata dagli update.
+
+Se il browser non carica la cartella .github: apri il file su GitHub con
+la matita, incolla tutto il contenuto del nuovo YAML e salva su main.
+La versione visualizzata può essere 2.1.7, 2.1.8 ecc.: l'ultimo numero è
+la build GitHub e serve a rilevare correttamente ogni nuova pubblicazione.
+
+La prima prova sul runner GitHub e sul telefono va completata dal proprietario.
