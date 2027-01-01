@@ -1,0 +1,76 @@
+SPESA DI CASA 2.4 — OSTERIA
+Progetto completo: include le precedenti modifiche 2.1, 2.2 e 2.3.
+
+PRIMA DI INIZIARE
+1. Su ogni telefono apri Archivio > Esporta e conserva il backup fuori dall'app.
+2. Conserva lo stesso repository GitHub e le stesse chiavi di firma.
+3. Non disinstallare l'app: installa sempre con Aggiorna.
+
+SUPABASE — PRIMA DELLA NUOVA SINCRONIZZAZIONE
+1. Apri il progetto Supabase che usi già per questa app.
+2. Nel menu a sinistra apri SQL Editor e poi New query.
+3. Apri sul PC SUPABASE_002_CATALOGHI.sql, presente alla radice di questo ZIP.
+4. Copia TUTTO il contenuto nella query e premi Run.
+5. Attendi il messaggio di successo. Lo script è ripetibile e non cancella acquisti.
+Non creare un altro progetto, account o bucket. Non cambiare URL, chiavi o password.
+Se è un progetto nuovo, esegui prima supabase/migrations/001_spesa_famiglia.sql, poi il file 002.
+La nuova tabella memorizza solo i nomi di supermercati e categorie e i loro alias.
+Le foto restano locali. La sincronizzazione continua a essere manuale.
+
+GITHUB — SOSTITUIRE IL PROGETTO
+1. Estrai questo ZIP sul PC.
+2. Apri il repository GitHub già usato per Spesa di casa, scheda Code.
+3. Add file > Upload files: carica il CONTENUTO di DA_CARICARE_SU_GITHUB,
+   non la cartella contenitore. app, docs, scripts, supabase ecc. devono essere
+   direttamente nella radice del repository. Conferma con Commit changes.
+4. IMPORTANTE: Windows può nascondere .github. In GitHub apri il file esistente
+   .github/workflows/android-release.yml, premi la matita e sostituisci tutto
+   con il contenuto di android-release.yml allegato alla radice di questo ZIP.
+   Conferma con Commit changes. La cartella è workflows, con la s finale.
+5. Actions > Crea ZIP Android > Run workflow > Run workflow.
+   Avvia una NUOVA esecuzione: non fare Re-run del vecchio errore.
+6. Il primo passaggio deve chiamarsi Verifica progetto unico 2.4.
+7. Alla spunta verde apri Code > Releases e la release Spesa di casa 2.4.
+8. Scarica SpesaFamiglia_2_4_installazione.zip dagli Assets della release.
+   Estrai SpesaFamiglia_2_4.apk sul telefono e scegli Aggiorna.
+I secrets di firma esistenti non cambiano. Questo ZIP contiene sorgenti,
+non un APK già compilato. GitHub crea e firma l'APK con le tue chiavi.
+Non caricare su GitHub backup JSON, foto, password o chiavi di firma.
+
+SU TUTTI I TELEFONI DELLA FAMIGLIA
+Aggiorna tutti prima di usare categorie personalizzate e sincronizzare.
+L'archivio locale passa a schema 6. I vecchi archivi sono importabili nella 2.4;
+i nuovi export schema 6 richiedono la versione nuova sugli altri telefoni.
+Gli acquisti, le foto locali e la configurazione Supabase vengono conservati.
+
+COME USARE LE NOVITÀ
+- Supermercato: sceglilo o scrivilo manualmente prima del salvataggio.
+  L'OCR non compila più il nome del negozio. In Archivio puoi aggiungerlo e,
+  aprendo Rinomina i supermercati, correggerlo anche negli acquisti passati.
+  Per unificare Martinelli Srl e Martinelli, rinomina il primo in Martinelli.
+  Non vengono unite automaticamente filiali che vuoi tenere separate.
+- Categorie: in Archivio aggiungi un nome; nelle righe trovi anche
+  + Nuova categoria. Puoi rinominare o rimuovere categorie esistenti.
+  La rinomina aggiorna lo storico; rimuovere una categoria lascia gli articoli
+  e i prezzi intatti, con categoria vuota. I suggerimenti OCR restano modificabili.
+- I tuoi prodotti: un gruppo per nome breve (nickname), oppure per descrizione
+  se il nome breve è vuoto. Dai lo stesso nome breve a varianti da confrontare.
+  Lo storico mostra TUTTI gli acquisti: data, descrizione originale scontrino,
+  supermercato, quantità/IVA e prezzo unitario. Scorri lateralmente la tabella.
+  Le unità diverse vengono segnalate per evitare confronti ingannevoli.
+- Stile osteria: carta crema, quadretti rossi e bianchi, cipolle e fiasco.
+  Immagini e caratteri sono locali, senza servizi esterni o acquisti aggiuntivi.
+- Menu inferiore: area Android riservata fuori dalla WebView e margine aggiuntivo.
+- La versione effettivamente installata rimane visibile nell'app.
+
+AGGIORNAMENTI
+Resta il controllo delle release all'apertura. Download e installazione richiedono
+conferma. Non è un'installazione silenziosa e non modifica automaticamente GitHub.
+Salva le righe in inserimento prima di aggiornare: l'app verrà riavviata.
+Le nuove regole OCR non correggono retroattivamente dati inseriti erroneamente.
+
+VERIFICHE
+Test automatici Java, interfaccia DOM, parser, statistiche, SQL/RLS e confezionamento.
+La compilazione Java è verificata con SDK Android 35 e dipendenze ML Kit.
+Il build Gradle finale e l'installazione firmata avvengono sul tuo GitHub;
+il risultato grafico e la barra di navigazione vanno verificati sul telefono fisico.

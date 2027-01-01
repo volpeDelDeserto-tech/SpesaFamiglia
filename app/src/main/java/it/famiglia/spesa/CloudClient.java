@@ -38,9 +38,12 @@ public final class CloudClient {
    if(!prefs.edit().putString("session",encrypt(s.toString())).commit())throw new IOException("Impossibile aggiornare la sessione.");
   }return s;
  }
- public JSONArray exchange(JSONObject local)throws Exception{
+ public JSONObject exchange(JSONObject local)throws Exception{
   JSONObject s=session();String url=prefs.getString("url",""),key=prefs.getString("key",""),token=s.getString("access_token");validate(url,key);
-  JSONArray rows=CloudData.receipts(local);
+  JSONArray catalogBatch=new JSONArray();for(String kind:new String[]{"category","store"}){JSONArray list=local.getJSONArray(kind.equals("category")?"categories":"stores");for(int j=0;j<list.length();j++){catalogBatch.put(new JSONObject().put("kind",kind).put("payload",list.getJSONObject(j)));if(catalogBatch.length()==40){uploadCatalog(url,key,token,catalogBatch);catalogBatch=new JSONArray();}}}if(catalogBatch.length()>0)uploadCatalog(url,key,token,catalogBatch);
+  JSONArray categories=downloadCatalog(url,key,token,"category"),stores=downloadCatalog(url,key,token,"store");
+  JSONObject prepared=Catalog.normalize(new JSONObject(local.toString()).put("categories",Catalog.merge(local.getJSONArray("categories"),categories)).put("stores",Catalog.merge(local.getJSONArray("stores"),stores)));
+  JSONArray rows=CloudData.receipts(prepared);
   // Send only changed rows, with hashes local to this account. Hashes contain no images.
   JSONObject hashes=new JSONObject(prefs.getString("sentHashes","{}")),nextHashes=new JSONObject();JSONArray batch=new JSONArray();
   for(int j=0;j<rows.length();j++){JSONObject r=rows.getJSONObject(j);String id=r.getString("id"),hash=digest(r.toString());nextHashes.put(id,hash);if(!hash.equals(hashes.optString(id,"")))batch.put(r);if(batch.length()==40){upload(url,key,token,batch);batch=new JSONArray();}}
@@ -48,15 +51,17 @@ public final class CloudClient {
   JSONArray remote=new JSONArray();String after="";
   for(;;){String path="/rest/v1/spesa_receipts?select=payload&order=id.asc&limit=200"+(after.isEmpty()?"":"&id=gt."+URLEncoder.encode(after,"UTF-8"));JSONArray page=new JSONArray(request(url,key,"GET",path,null,token));for(int j=0;j<page.length();j++)remote.put(page.getJSONObject(j).getJSONObject("payload"));if(page.length()==0)break;after=page.getJSONObject(page.length()-1).getJSONObject("payload").getString("id");if(page.length()<200)break;if(remote.length()>50000)throw new IOException("Troppi scontrini nel database.");}
   // Persist hashes only after the entire exchange succeeds; retries are idempotent.
-  if(!prefs.edit().putString("sentHashes",nextHashes.toString()).commit())throw new IOException("Impossibile memorizzare lo stato della sincronizzazione.");return remote;
+  if(!prefs.edit().putString("sentHashes",nextHashes.toString()).commit())throw new IOException("Impossibile memorizzare lo stato della sincronizzazione.");return new JSONObject().put("receipts",remote).put("categories",categories).put("stores",stores);
  }
+ private void uploadCatalog(String url,String key,String token,JSONArray batch)throws Exception{request(url,key,"POST","/rest/v1/rpc/spesa_catalog_upsert",new JSONObject().put("p_catalog",batch).toString(),token);}
+ private JSONArray downloadCatalog(String url,String key,String token,String kind)throws Exception{JSONArray result=new JSONArray();String after="";for(;;){JSONArray page=new JSONArray(request(url,key,"GET","/rest/v1/spesa_catalog?select=payload&kind=eq."+kind+"&order=id.asc&limit=200"+(after.isEmpty()?"":"&id=gt."+URLEncoder.encode(after,"UTF-8")),null,token));for(int j=0;j<page.length();j++)result.put(page.getJSONObject(j).getJSONObject("payload"));if(page.length()<200)break;after=page.getJSONObject(page.length()-1).getJSONObject("payload").getString("id");if(result.length()>500)throw new IOException("Troppi nomi nel catalogo.");}return result;}
  private void upload(String url,String key,String token,JSONArray batch)throws Exception{request(url,key,"POST","/rest/v1/rpc/spesa_upsert",new JSONObject().put("p_receipts",batch).toString(),token);}
  public void completed(){prefs.edit().putString("lastSync",java.time.Instant.now().toString()).commit();}
  private String digest(String value)throws Exception{return Base64.encodeToString(java.security.MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8)),Base64.NO_WRAP);}
  private String request(String url,String key,String method,String path,String body,String token)throws Exception{
   javax.net.ssl.HttpsURLConnection c=(javax.net.ssl.HttpsURLConnection)new URL(url+path).openConnection();c.setInstanceFollowRedirects(false);c.setConnectTimeout(15000);c.setReadTimeout(30000);c.setRequestMethod(method);c.setRequestProperty("apikey",key);c.setRequestProperty("Accept","application/json");if(token!=null)c.setRequestProperty("Authorization","Bearer "+token);
   try{if(body!=null){c.setRequestProperty("Content-Type","application/json");c.setDoOutput(true);try(OutputStream out=c.getOutputStream()){out.write(body.getBytes(StandardCharsets.UTF_8));}}
-   int code=c.getResponseCode();if(code<200||code>=300){if(code==400&&path.contains("/auth/"))throw new IOException("Email o password non valide, oppure sessione scaduta. Riprova l’accesso.");if(code==401||code==403)throw new IOException("Accesso negato. Verifica chiave pubblica, account e autorizzazioni Supabase.");if(code==404)throw new IOException("Database non pronto: esegui lo script SQL nel progetto Supabase.");throw new IOException("Supabase non disponibile (HTTP "+code+"). I dati restano sul telefono.");}
+   int code=c.getResponseCode();if(code<200||code>=300){if(code==400&&path.contains("/auth/"))throw new IOException("Email o password non valide, oppure sessione scaduta. Riprova l’accesso.");if(code==401||code==403)throw new IOException("Accesso negato. Verifica chiave pubblica, account e autorizzazioni Supabase.");if(code==404)throw new IOException("Database non aggiornato: esegui SUPABASE_002_CATALOGHI.sql nel progetto Supabase.");throw new IOException("Supabase non disponibile (HTTP "+code+"). I dati restano sul telefono.");}
    try(InputStream in=c.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream()){byte[] b=new byte[16384];int n;while((n=in.read(b))!=-1){if(out.size()+n>32*1024*1024)throw new IOException("Risposta troppo grande.");out.write(b,0,n);}return out.toString("UTF-8");}
   }catch(java.net.UnknownHostException|java.net.SocketTimeoutException e){throw new IOException("Connessione assente o lenta. Gli acquisti sono al sicuro sul telefono: riprova più tardi.");}finally{c.disconnect();}
  }

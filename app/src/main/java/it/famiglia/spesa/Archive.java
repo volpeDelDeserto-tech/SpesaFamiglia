@@ -6,10 +6,10 @@ import java.time.*;
 
 /** Portable, versioned archive. Tombstones propagate deletions across manual exchanges. */
 public final class Archive {
- public static JSONObject empty() throws JSONException {return new JSONObject().put("app","spesa-famiglia").put("version",5).put("receipts",new JSONArray());}
+ public static JSONObject empty() throws JSONException {return new JSONObject().put("app","spesa-famiglia").put("version",6).put("categories",Catalog.defaults()).put("stores",new JSONArray()).put("receipts",new JSONArray());}
  public static JSONObject validate(String raw) throws Exception {
   JSONObject root=new JSONObject(raw);int version=root.optInt("version",0);
-  if(version<1||version>5)throw new Exception("Versione archivio non supportata");
+  if(version<1||version>6)throw new Exception("Versione archivio non supportata");
   JSONArray arr=root.getJSONArray("receipts");if(arr.length()>50000)throw new Exception("Troppi scontrini");
   Set<String> ids=new HashSet<>();JSONArray clean=new JSONArray();
   for(int j=0;j<arr.length();j++){
@@ -23,13 +23,13 @@ public final class Archive {
     Object vat=i.opt("vat");Double vatValue=null;if(vat!=null&&vat!=JSONObject.NULL){vatValue=i.getDouble("vat");if(!Double.isFinite(vatValue)||vatValue<0||vatValue>100)throw new Exception("IVA non valida");}
     String pricing=i.optString("pricingUnit","pz");if(!Arrays.asList("pz","kg").contains(pricing)||("kg".equals(pricing)&&(size<=0||!"kg".equals(unit))))throw new Exception("Unità del prezzo non valida");
     double unitPrice=i.has("unitPrice")?i.getDouble("unitPrice"):price/(qty*("kg".equals(pricing)?size:1));if(!Double.isFinite(unitPrice)||unitPrice<0)throw new Exception("Prezzo unitario non valido");
-    String nickname=i.optString("nickname","").trim(),category=i.optString("category","").trim(),metaUpdated=i.optString("metaUpdated","");if(nickname.length()>120||metaUpdated.length()>40||!Arrays.asList("","frutta","pasta","dolci","verdura","pulizia","carne","surgelati","pesce","bevande","latticini").contains(category))throw new Exception("Nome breve o categoria non validi");
+    String nickname=i.optString("nickname","").trim(),category=i.optString("category","").trim(),metaUpdated=i.optString("metaUpdated","");if(nickname.length()>120||metaUpdated.length()>40||(!category.isEmpty()&&!Catalog.validName(category,80)))throw new Exception("Nome breve o categoria non validi");
     rows.put(new JSONObject().put("name",name).put("original",i.optString("original",name)).put("qty",qty).put("price",price).put("size",size).put("unit",unit).put("vat",vatValue==null?JSONObject.NULL:vatValue).put("unitPrice",unitPrice).put("pricingUnit",pricing).put("mixedPrices",i.optBoolean("mixedPrices",false)).put("nickname",nickname).put("category",category).put("classified",i.optBoolean("classified",false)).put("metaUpdated",metaUpdated));
    }
    Object photo=r.opt("photo");if(photo!=null&&photo!=JSONObject.NULL){String p=photo.toString();if(p.length()>12000000||!p.matches("^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$"))throw new Exception("Foto non valida o non inclusa: esporta con la versione locale");}
    clean.put(new JSONObject().put("id",id).put("store",store).put("date",date).put("items",rows).put("photo",photo==null?JSONObject.NULL:photo).put("created",r.optString("created","")).put("updated",r.optString("updated","")).put("deleted",r.optBoolean("deleted",false)));
   }
-  return empty().put("receipts",clean);
+  return Catalog.normalize(empty().put("receipts",clean).put("categories",root.has("categories")?root.getJSONArray("categories"):Catalog.defaults()).put("stores",root.has("stores")?root.getJSONArray("stores"):new JSONArray()));
  }
  public static JSONObject merge(JSONObject current,JSONObject incoming) throws Exception {
   LinkedHashMap<String,JSONObject> map=new LinkedHashMap<>();JSONArray old=current.getJSONArray("receipts"),next=incoming.getJSONArray("receipts");
@@ -48,7 +48,7 @@ public final class Archive {
    }
   }
   JSONArray all=new JSONArray();for(JSONObject r:map.values())all.put(r);
-  return new JSONObject().put("archive",empty().put("receipts",all)).put("added",added).put("skipped",skipped).put("removed",removed);
+  return new JSONObject().put("archive",Catalog.normalize(empty().put("receipts",all).put("categories",Catalog.merge(current.optJSONArray("categories"),incoming.optJSONArray("categories"))).put("stores",Catalog.merge(current.optJSONArray("stores"),incoming.optJSONArray("stores"))))).put("added",added).put("skipped",skipped).put("removed",removed);
  }
  private static JSONObject mergeItemMetadata(JSONObject chosen,JSONObject other)throws Exception {
   JSONObject result=new JSONObject(chosen.toString());JSONArray items=result.getJSONArray("items"),sources=other.getJSONArray("items");

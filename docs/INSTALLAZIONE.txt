@@ -1,19 +1,15 @@
-SPESA DI CASA 2.3 — INSTALLAZIONE
+SPESA DI CASA 2.4 — INSTALLAZIONE
 
-Prima di aggiornare esporta un backup dall'app: Archivio > Esporta.
-Estrai lo ZIP di installazione, apri SpesaFamiglia_2_3.apk e conferma Aggiorna.
-NON disinstallare la vecchia app. Firma e pacchetto restano quelli originali.
-Gli acquisti, le foto locali e la configurazione Supabase rimangono salvati.
+Prima esporta un backup dall'app: Archivio > Esporta.
+Prima della nuova sincronizzazione esegui SUPABASE_002_CATALOGHI.sql nel progetto
+Supabase esistente (SQL Editor). Non cambia URL, chiavi o account.
 
-La prima installazione della 2.3 è manuale. Dalle versioni con il controllo
-aggiornamenti l'app segnala le nuove release all'apertura/in primo piano.
-Conferma Scarica e aggiorna, poi Installa solo dopo aver salvato gli articoli
-ancora da confermare: l'installazione riavvia l'app. Puoi scegliere Più tardi.
-Android richiede il tuo consenso e può chiedere di autorizzare Installa app
-sconosciute per Spesa di casa. Nessuna installazione silenziosa.
+Estrai SpesaFamiglia_2_4_installazione.zip, apri SpesaFamiglia_2_4.apk e scegli
+Aggiorna. NON disinstallare. Firma, acquisti e foto locali vengono conservati.
+Aggiorna tutti i telefoni della famiglia prima di sincronizzare categorie nuove.
 
-La 2.3 comprende le modifiche 2.1 e 2.2 e il confezionamento release corretto.
-Le nuove regole OCR non correggono retroattivamente gli articoli già archiviati.
-La sincronizzazione Supabase resta manuale: Archivio > Sincronizza adesso.
-Su tutti i telefoni usa lo stesso utente della famiglia. Le foto restano locali.
-Il JSON di esportazione/importazione manuale continua a contenere le foto.
+La sincronizzazione è manuale e le foto restano locali. L'export contiene le foto.
+Resta il controllo aggiornamenti all'apertura con consenso al download/installazione.
+Schema 6: i vecchi archivi si importano; quelli nuovi richiedono app aggiornata.
+I dati precedentemente inseriti male non vengono corretti automaticamente.
+Istruzioni complete nel progetto: docs/GUIDA_2_4.txt.

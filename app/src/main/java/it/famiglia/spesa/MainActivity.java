@@ -29,24 +29,31 @@ public class MainActivity extends Activity {
   File dir=new File(getFilesDir(),"SpesaFamiglia");dir.mkdirs();archiveFile=new AtomicFile(new File(dir,"archivio-spesa.json"));
   updater=new UpdateController(this,text->runOnUiThread(()->{if(web!=null)web.evaluateJavascript("window.updateStatus&&window.updateStatus("+JSONObject.quote(text)+")",null);}));cloud=new CloudClient(this);String initialError=null;
   try{current=Archive.empty();if(archiveFile.getBaseFile().exists()||new File(archiveFile.getBaseFile()+".bak").exists()){try(InputStream in=archiveFile.openRead()){current=Archive.validate(read(in));}}}catch(Exception e){recoveryRequired=true;initialError="Non riesco ad aprire l’archivio locale. Non salvare nuovi dati prima di aver importato il tuo backup. "+e.getMessage();try{current=Archive.empty();}catch(Exception ignored){}}
-  web=new WebView(this);web.setBackgroundColor(Color.rgb(244,247,245));
+  web=new WebView(this);web.setBackgroundColor(Color.rgb(252,245,232));
   web.getSettings().setJavaScriptEnabled(true);web.getSettings().setAllowFileAccess(false);web.getSettings().setAllowContentAccess(false);web.getSettings().setDomStorageEnabled(false);web.getSettings().setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
   web.addJavascriptInterface(new Bridge(),"Android");
   web.setWebViewClient(new WebViewClient(){
    @Override public void onPageFinished(WebView view,String url){pageReady=true;updater.check(false);}
-   @Override public WebResourceResponse shouldInterceptRequest(WebView view,WebResourceRequest req){Uri u=req.getUrl();try{if("https".equals(u.getScheme())&&"app.local".equals(u.getHost())&&"/index.html".equals(u.getPath()))return new WebResourceResponse("text/html","UTF-8",getAssets().open("index.html"));}catch(Exception ignored){}return new WebResourceResponse("text/plain","UTF-8",new ByteArrayInputStream(new byte[0]));}
+   @Override public WebResourceResponse shouldInterceptRequest(WebView view,WebResourceRequest req){Uri u=req.getUrl();try{if("https".equals(u.getScheme())&&"app.local".equals(u.getHost())&&"/osteria-banner.png".equals(u.getPath()))return new WebResourceResponse("image/png",null,getAssets().open("osteria-banner.png"));if("https".equals(u.getScheme())&&"app.local".equals(u.getHost())&&"/index.html".equals(u.getPath()))return new WebResourceResponse("text/html","UTF-8",getAssets().open("index.html"));}catch(Exception ignored){}return new WebResourceResponse("text/plain","UTF-8",new ByteArrayInputStream(new byte[0]));}
    @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest req){return true;}
   });
   web.setWebChromeClient(new WebChromeClient(){
+   @Override public boolean onJsPrompt(WebView v,String url,String message,String defaultValue,JsPromptResult result){android.widget.EditText input=new android.widget.EditText(MainActivity.this);input.setSingleLine(true);input.setText(defaultValue);input.setPadding(35,25,35,25);new AlertDialog.Builder(MainActivity.this).setTitle(message).setView(input).setPositiveButton("Aggiungi",(d,w)->result.confirm(input.getText().toString())).setNegativeButton("Annulla",(d,w)->result.cancel()).setOnCancelListener(d->result.cancel()).show();return true;}
    @Override public boolean onJsConfirm(WebView v,String url,String message,JsResult result){new AlertDialog.Builder(MainActivity.this).setMessage(message).setPositiveButton("Conferma",(d,w)->result.confirm()).setNegativeButton("Annulla",(d,w)->result.cancel()).setOnCancelListener(d->result.cancel()).show();return true;}
    @Override public boolean onJsAlert(WebView v,String url,String message,JsResult result){new AlertDialog.Builder(MainActivity.this).setMessage(message).setPositiveButton("OK",(d,w)->result.confirm()).setOnCancelListener(d->result.confirm()).show();return true;}
   });
-  if(Build.VERSION.SDK_INT>=35){web.setOnApplyWindowInsetsListener((v,insets)->{android.graphics.Insets bars=insets.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout());v.setPadding(bars.left,bars.top,bars.right,bars.bottom);return insets;});}
-  setContentView(web);web.loadUrl("https://app.local/index.html");
+  android.widget.FrameLayout container=new android.widget.FrameLayout(this);container.setBackgroundColor(Color.rgb(252,245,232));container.addView(web,new android.widget.FrameLayout.LayoutParams(-1,-1));
+  if(Build.VERSION.SDK_INT>=30)getWindow().setDecorFitsSystemWindows(false);else getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE|View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN|View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+  getWindow().setStatusBarColor(Color.rgb(252,245,232));getWindow().setNavigationBarColor(Color.rgb(252,245,232));
+
+  container.setOnApplyWindowInsetsListener((v,insets)->{int left,top,right,bottom;if(Build.VERSION.SDK_INT>=30){android.graphics.Insets bars=insets.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout());left=bars.left;top=bars.top;right=bars.right;bottom=Math.max(bars.bottom,insets.getInsets(WindowInsets.Type.ime()).bottom);}else{left=insets.getSystemWindowInsetLeft();top=insets.getSystemWindowInsetTop();right=insets.getSystemWindowInsetRight();bottom=insets.getSystemWindowInsetBottom();}v.setPadding(left,top,right,bottom);return Build.VERSION.SDK_INT>=30?WindowInsets.CONSUMED:insets.consumeSystemWindowInsets();});
+  setContentView(container);container.post(()->{if(Build.VERSION.SDK_INT>=30&&getWindow().getInsetsController()!=null)getWindow().getInsetsController().setSystemBarsAppearance(android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS|android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS|android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);});container.requestApplyInsets();web.loadUrl("https://app.local/index.html");
+
   recognizer=TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS);
   if(initialError!=null){final String message=initialError;web.postDelayed(()->new AlertDialog.Builder(this).setTitle("Archivio da ripristinare").setMessage(message).setPositiveButton("OK",null).show(),1200);}
  }
  public class Bridge {
+  @JavascriptInterface public String catalogs(){try{return new JSONObject().put("categories",current.getJSONArray("categories")).put("stores",current.getJSONArray("stores")).toString();}catch(Exception e){return "{}";}}
   @JavascriptInterface public String appInfo(){
    try{android.content.pm.PackageInfo info=getPackageManager().getPackageInfo(getPackageName(),0);long code=Build.VERSION.SDK_INT>=28?info.getLongVersionCode():info.versionCode;return new JSONObject().put("versionName",info.versionName).put("versionCode",code).toString();}
    catch(Exception e){return "{}";}
@@ -68,7 +75,7 @@ public class MainActivity extends Activity {
   @JavascriptInterface public void chooseFolder(){runOnUiThread(()->launch(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION),FOLDER));}
  }
  private void syncCloud()throws Exception{
-  JSONArray incoming=cloud.exchange(current);JSONObject next=CloudData.merge(current,incoming);writeInternal(next);current=next;cloud.completed();String warning=writeFolder(next);
+  JSONObject incoming=cloud.exchange(current);JSONObject next=CloudData.merge(current,incoming.getJSONArray("receipts"),incoming.getJSONArray("categories"),incoming.getJSONArray("stores"));writeInternal(next);current=next;cloud.completed();String warning=writeFolder(next);
   event("cloudResult",new JSONObject().put("status",cloud.status()).put("archive",next).put("message",warning.isEmpty()?"Sincronizzazione completata. Le foto restano su questo telefono.":warning).toString());
  }
  private void cloudFailure(Exception e){try{event("cloudError",new JSONObject().put("status",cloud.status()).put("message",e.getMessage()==null?"Sincronizzazione non riuscita. Riprova più tardi.":e.getMessage()).toString());}catch(Exception ignored){event("cloudError","{}");}}

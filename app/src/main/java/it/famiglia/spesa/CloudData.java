@@ -16,10 +16,11 @@ public final class CloudData {
  public static JSONArray receipts(JSONObject archive)throws JSONException{
   JSONArray result=new JSONArray(),input=archive.getJSONArray("receipts");for(int j=0;j<input.length();j++)result.put(receipt(input.getJSONObject(j)));return result;
  }
- public static JSONObject merge(JSONObject local,JSONArray remote)throws Exception{
+ public static JSONObject merge(JSONObject local,JSONArray remote)throws Exception{return merge(local,remote,local.optJSONArray("categories"),local.optJSONArray("stores"));}
+ public static JSONObject merge(JSONObject local,JSONArray remote,JSONArray categories,JSONArray stores)throws Exception{
   // Whitelist on download as well. A server row cannot inject an image into the local archive.
   JSONArray incoming=new JSONArray();for(int j=0;j<remote.length();j++)incoming.put(receipt(remote.getJSONObject(j)));
-  JSONObject validated=Archive.validate(Archive.empty().put("receipts",incoming).toString());
+  JSONObject validated=Archive.validate(Archive.empty().put("receipts",incoming).put("categories",Catalog.merge(local.optJSONArray("categories"),categories)).put("stores",Catalog.merge(local.optJSONArray("stores"),stores)).toString());
   JSONObject result=Archive.merge(local,validated).getJSONObject("archive");
   Map<String,Object> photos=new HashMap<>();JSONArray original=local.getJSONArray("receipts");for(int j=0;j<original.length();j++)photos.put(original.getJSONObject(j).getString("id"),original.getJSONObject(j).opt("photo"));
   JSONArray merged=result.getJSONArray("receipts");for(int j=0;j<merged.length();j++){JSONObject r=merged.getJSONObject(j);Object photo=photos.get(r.getString("id"));r.put("photo",r.optBoolean("deleted")||photo==null?JSONObject.NULL:photo);}
