@@ -12,6 +12,12 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - name: Verifica progetto unico 2.3
+        shell: bash
+        run: |
+          test -n "$GITHUB_REPOSITORY"
+          test -n "$GITHUB_RUN_NUMBER"
+          python3 -c 'from pathlib import Path; assert "APP_VERSION=\x272.3\x27" in Path("scripts/package-release.py").read_text(), "Carica tutti i file del progetto 2.3"'
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -24,6 +30,8 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npm test
+      - name: Test confezionamento release 2.3
+        run: python3 qa/update-package-test.py
       - name: Prepara la firma originale
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -36,7 +44,8 @@ jobs:
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/spesa-famiglia.jks"
           chmod 600 "$RUNNER_TEMP/spesa-famiglia.jks"
       - name: Prepara Android SDK
-        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"'
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
       - name: Compila, verifica e prepara lo ZIP
         env:
           SPESA_KEYSTORE: ${{ runner.temp }}/spesa-famiglia.jks
@@ -50,8 +59,10 @@ jobs:
       - name: Pubblica ZIP in Releases
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: v2.0-${{ github.run_number }}
-        run: gh release create "$RELEASE_TAG" dist/SpesaFamiglia_2_0_installazione.zip --target "$GITHUB_SHA" --title 'Spesa di casa 2.0' --notes-file docs/NOTE_VERSIONE.md
+        run: |
+          RELEASE_TAG="$(python3 -c 'import json; print(json.load(open("dist/update.json"))["releaseTag"])')"
+          gh release create "$RELEASE_TAG" dist/SpesaFamiglia_2_3_installazione.zip dist/SpesaFamiglia_2_3.apk dist/update.json --draft --target "$GITHUB_SHA" --title "Spesa di casa 2.3 · build $GITHUB_RUN_NUMBER" --notes-file docs/NOTE_VERSIONE.md
+          gh release edit "$RELEASE_TAG" --draft=false --latest
       - name: Rimuovi la copia temporanea della firma
         if: always()
         run: rm -f "$RUNNER_TEMP/spesa-famiglia.jks"
